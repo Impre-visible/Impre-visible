@@ -1,0 +1,44 @@
+{
+  "invoice": {
+    "prefix": "IMPRE",
+    "title": "INVOICE",
+    "issuer": ["Roméo Chevrier", "Fullstack & DevOps developer", "Lyon, France", "chevrier.dev"],
+    "client": ["You, reading this README", "github.com", "The Internet"],
+    "due": "ASAP",
+    "columns": ["Description", "Qty", "Unit", "Amount"],
+    "lines": [
+      ["Fullstack development, TypeScript / Python", "∞", "coffee", "TBD"],
+      ["Invoicerr, open source invoicing (AGPL)", "1", "$0.00", "free"],
+      ["Contributions to Chocolate", "n", "$0.00", "free"],
+      ["Proxmox homelab, CI & self-hosting", "1", "0 SLA", "free"],
+      ["Rubber duck debugging", "1", "quack", "included"]
+    ],
+    "total_label": "TOTAL DUE",
+    "total": "one star ★",
+    "stamp": "OPEN TO WORK",
+    "notes": [
+      "Payment: GitHub star, Malt gig, Buy Me a Coffee or PayPal.",
+      "Late fee: one rubber duck per day.",
+      "Not a real invoice. Layout inspired by invoicerr.app"
+    ]
+  },
+  "rack": {
+    "title": "pve1 · project rack",
+    "units": [
+      {"repo": "Invoicerr-app/invoicerr", "label": "invoicerr", "desc": "Open source invoicing, FR/EU e-invoicing"},
+      {"repo": "ChocolateApp/Chocolate", "label": "chocolate", "desc": "Free media server, contributor"},
+      {"repo": "Impre-visible/garm-provider-proxmox", "label": "garm-provider-proxmox", "desc": "Ephemeral GitHub runners on Proxmox VMs"},
+      {"repo": "Impre-visible/jellyfin-plugin-preroll-ads", "label": "jellyfin-preroll-ads", "desc": "Jellyfin pre-roll ads plugin (VAST)"},
+      {"repo": "Impre-visible/nestjs-okms-field-encryption", "label": "nestjs-okms-encryption", "desc": "Field-level encryption, NestJS + OVHcloud KMS"}
+    ]
+  },
+  "links": [
+    ["chevrier.dev", "https://chevrier.dev"],
+    ["Malt", "https://www.malt.fr/profile/romeochevrier"],
+    ["romeo@chevrier.dev", "mailto:romeo@chevrier.dev"],
+    ["invoicerr.app", "https://invoicerr.app"],
+    ["Twitter", "https://twitter.com/romeo_chevrier"],
+    ["Buy Me a Coffee", "https://buymeacoffee.com/imprevisible"],
+    ["PayPal", "https://paypal.me/imprevisible"]
+  ]
+}
