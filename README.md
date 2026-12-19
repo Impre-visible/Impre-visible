@@ -6,7 +6,7 @@
 <br>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="./assets/rack-top-dark.svg"><img src="./assets/rack-top-light.svg" width="100%" alt="pve1 · project rack"></picture><br>
-<a href="https://github.com/Invoicerr-app/invoicerr"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/unit-invoicerr-dark.svg"><img src="./assets/unit-invoicerr-light.svg" width="100%" alt="invoicerr: Open source invoicing, FR/EU e-invoicing"></picture></a><br>
+<a href="https://github.com/invoicerr-app/invoicerr"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/unit-invoicerr-dark.svg"><img src="./assets/unit-invoicerr-light.svg" width="100%" alt="invoicerr: Open source invoicing, FR/EU e-invoicing"></picture></a><br>
 <a href="https://github.com/ChocolateApp/Chocolate"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/unit-chocolate-dark.svg"><img src="./assets/unit-chocolate-light.svg" width="100%" alt="chocolate: Free media server, contributor"></picture></a><br>
 <a href="https://github.com/Impre-visible/garm-provider-proxmox"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/unit-garm-provider-proxmox-dark.svg"><img src="./assets/unit-garm-provider-proxmox-light.svg" width="100%" alt="garm-provider-proxmox: Ephemeral GitHub runners on Proxmox VMs"></picture></a><br>
 <a href="https://github.com/Impre-visible/jellyfin-plugin-preroll-ads"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/unit-jellyfin-preroll-ads-dark.svg"><img src="./assets/unit-jellyfin-preroll-ads-light.svg" width="100%" alt="jellyfin-preroll-ads: Jellyfin pre-roll ads plugin (VAST)"></picture></a><br>
