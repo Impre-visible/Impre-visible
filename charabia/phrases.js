@@ -1,4 +1,4 @@
-// [ce que lit le joueur, la vraie expression, 1 si difficile]. Pour ajouter une carte : une ligne.
+// [ce que lit le joueur, la vraie expression, 1 si difficile, 2 si extrême]. Pour ajouter une carte : une ligne.
 const PHRASES = {
   culture: [
     ["Latte où raie fêle", "La tour Eiffel"],
@@ -42,6 +42,18 @@ const PHRASES = {
     ["As, thé, rixe, haie, aube, hélix", "Astérix et Obélix", 1],
     ["Leu, peux, tipe, rince", "Le Petit Prince", 1],
     ["Sans, drille, on", "Cendrillon", 1],
+    ["Pie, erre, kir, houle, n'a, masse, pas, mousse", "Pierre qui roule n'amasse pas mousse", 2],
+    ["Lab, hie, nœud, fée, pale, mou, âne", "L'habit ne fait pas le moine", 2],
+    ["Toux, taie, biens, kif, y, nid, biens", "Tout est bien qui finit bien", 2],
+    ["Peu, tee, tape, tee, loi, zoo, fesse, on, nie", "Petit à petit, l'oiseau fait son nid", 2],
+    ["Rhin, nœud, cerf, deux, cou, rire, île, faux, part, tire, appoint", "Rien ne sert de courir, il faut partir à point", 2],
+    ["Lape, haie, tee, vient, an, ment, gens", "L'appétit vient en mangeant", 2],
+    ["Chas, haies, chaud, dé, crin, lof, roide", "Chat échaudé craint l'eau froide", 2],
+    ["Mi, œufs, veau, tare, queue, jas, mets", "Mieux vaut tard que jamais", 2],
+    ["Hein, tiens, veau, mi, eux, queue, deux, tulle, aura", "Un tiens vaut mieux que deux tu l'auras", 2],
+    ["Sept, an, fort, gens, qu'on, deux, viens, fort, jeu, rond", "C'est en forgeant qu'on devient forgeron", 2],
+    ["Île, nœud, faux, pas, vendre, lape, eau, deux, lourds, se", "Il ne faut pas vendre la peau de l'ours", 2],
+    ["Âpre, hait, lape, lui, leu, botte, an", "Après la pluie, le beau temps", 2],
   ],
   soiree: [
     ["Cape, hit, haine, deux soirs, haies", "Capitaine de soirée", 1],
@@ -78,6 +90,17 @@ const PHRASES = {
     ["On, rang, trappe, y, et", "On rentre à pied", 1],
     ["Taie, plu, de, rôle, camp, tu, abus", "T'es plus drôle quand tu as bu", 1],
     ["Joie, yeux, Annie, verse, air", "Joyeux anniversaire", 1],
+    ["Des eaux, laids, jeu, suie, dé, jas, dent, leu, tac, scie", "Désolé, je suis déjà dans le taxi", 2],
+    ["Selle, adhère, nid, erre, foie, queue, jeu, bois", "C'est la dernière fois que je bois", 2],
+    ["Quel, qu'un, nave, hue, mèche, eau, sûre", "Quelqu'un a vu mes chaussures ?", 2],
+    ["On, vase, fer, vire, haie, dû, barre", "On va se faire virer du bar", 2],
+    ["Île, reste, dèche, hip, soûle, cane, happé", "Il reste des chips sous le canapé", 2],
+    ["Deux, mains, jarre, êtes, deux, bois, arrhes", "Demain, j'arrête de boire", 2],
+    ["Jeu, cône, haie, leu, dit, geai", "Je connais le DJ", 2],
+    ["Mets, tu, tape, aile, commande, hé, jas", "Mais tu t'appelles comment, déjà ?", 2],
+    ["Geai, rend, verse, haie, mont, vert, sûr, leu, tape, hie", "J'ai renversé mon verre sur le tapis", 2],
+    ["Quel, qu'un, a, hein, charge, heure, d'ail, faune", "Quelqu'un a un chargeur d'iPhone ?", 2],
+    ["Onde, or, tousse, chaix, toit, ceux, soirs", "On dort tous chez toi ce soir", 2],
   ],
   adulte: [
     ["Coudes, hein, soir", "Coup d'un soir"],
@@ -107,5 +130,15 @@ const PHRASES = {
     ["En, voix, hune, faux, taux", "Envoie une photo", 1],
     ["Sang, laie, maint", "Sans les mains", 1],
     ["Cette, aidée, jaffe, y, nie", "C'était déjà fini", 1],
+    ["Tue, prêt, fer, deux, sue, houe, deux, sous", "Tu préfères dessus ou dessous ?", 2],
+    ["On, n'a, casse, haie, leu, lie", "On a cassé le lit", 2],
+    ["Geai, houx, plier, thon, prêt, non", "J'ai oublié ton prénom", 2],
+    ["Laids, vois, zain, on, toute, an, tant, dû", "Les voisins ont tout entendu", 2],
+    ["Rat, bille, toit, mont, mare, hie, ha, rive", "Rhabille-toi, mon mari arrive", 2],
+    ["Ferme, lape, hors, tacle, haie", "Ferme la porte à clé", 2],
+    ["On, fesse, assure, latte, able, deux, lac, huis, zine", "On fait ça sur la table de la cuisine", 2],
+    ["Jeu, nœud, couche, pale, preux, mi, haies, soir", "Je ne couche pas le premier soir", 2],
+    ["An, brasse, mois, dent, leu, coud", "Embrasse-moi dans le cou", 2],
+    ["On, re, comment, ce, dent, sain, mine, hutte", "On recommence dans cinq minutes", 2],
   ],
 };
