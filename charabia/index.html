@@ -137,7 +137,7 @@ const views = {
   home: () => `
     <h1>Charabia</h1>
     <p>Lis la phrase à voix haute, vite et plusieurs fois, jusqu'à entendre la vraie expression.</p>
-    <div class="demo" aria-label="Exemple"><div>Haie, teint, l'allume, hier</div><div>Éteins la lumière</div></div>
+    <div class="demo" aria-label="Exemple"><div>Mes gros boulets d'ado</div><div>Métro, boulot, dodo</div></div>
     <div class="panel">
       ${S.names.map((n, i) => `<div class="row"><input id="name-${i}" data-name="${i}" maxlength="20" aria-label="Nom ${i + 1}" value="${esc(n)}">${S.names.length > 1 ? `<button class="x" data-a="del" data-v="${i}" aria-label="Retirer ${esc(n)}">×</button>` : ''}</div>`).join('')}
       ${S.names.length < 8 ? '<button data-a="add">Ajouter une équipe ou un joueur</button>' : ''}
