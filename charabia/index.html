@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Charabia</title>
-<meta name="claude:search" content="Charabia, un jeu de soirée en français sur téléphone. Un joueur lit à voix haute une phrase absurde jusqu'à entendre la vraie expression cachée, avec 60 secondes par tour. Trois paquets de cartes (culture, soirée, adulte), équipes, indices et scores. Grandes cartes orange, rouges et noires. Party game de phonétique, jeu de devinettes sonores.">
+<meta name="claude:search" content="Charabia, un jeu de soirée en français sur téléphone. Un joueur lit à voix haute une phrase absurde jusqu'à entendre la vraie expression cachée, avec 60 secondes par tour et deux niveaux, facile ou difficile. Trois paquets de cartes (culture, soirée, adulte), équipes, indices et scores. Grandes cartes orange, rouges et noires. Party game de phonétique, jeu de devinettes sonores.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f28c1b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,19 +67,20 @@ const CATS = {culture:['Culture','Monuments, cuisine, célébrités, cinéma'], 
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = () => { try { return JSON.parse(localStorage.charabia) } catch { return null } };
-const save = () => { try { localStorage.charabia = JSON.stringify({names:S.names, rounds:S.rounds, mode:S.mode}) } catch {} };
+const save = () => { try { localStorage.charabia = JSON.stringify({names:S.names, rounds:S.rounds, mode:S.mode, level:S.level}) } catch {} };
 const pts = n => `${n} point${n > 1 ? 's' : ''}`;
 
-let S = {screen:'home', names:['Équipe 1','Équipe 2'], rounds:3, mode:'solo', scores:[], turn:0, cat:null, decks:{}, card:null, left:TURN, open:false, hint:false, log:[], ...load()};
+let S = {screen:'home', names:['Équipe 1','Équipe 2'], rounds:3, mode:'solo', level:'dur', scores:[], turn:0, cat:null, decks:{}, card:null, left:TURN, open:false, hint:false, log:[], ...load()};
 let last = 0, audio;
 
 const player = () => S.turn % S.names.length;
 const show = screen => { S.screen = screen; render(); scrollTo(0, 0) };
 
 function draw() {
-  let d = S.decks[S.cat];
+  const key = `${S.cat}-${S.level}`, hard = S.level === 'dur';
+  let d = S.decks[key];
   if (!d?.length) {
-    d = S.decks[S.cat] = PHRASES[S.cat].map((_, i) => i);
+    d = S.decks[key] = PHRASES[S.cat].flatMap((c, i) => !!c[2] === hard ? [i] : []);
     for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] }
     // après remélange, ne pas ressortir une carte déjà vue pendant ce tour
     const seen = i => S.log.some(l => l.card[0] === PHRASES[S.cat][i][0]);
@@ -94,6 +95,10 @@ function beep() {
   o.connect(g).connect(audio.destination); o.frequency.value = 330; g.gain.value = .2;
   o.start(); o.stop(audio.currentTime + .6);
 }
+// en difficile, l'aide se paie en secondes
+const HINT = 10, PASS = 5;
+const cost = n => S.level === 'dur' ? ` (−${n} s)` : '';
+const pay = n => { if (S.level === 'dur') S.left = Math.max(0, S.left - n * 1000) };
 function judge(ok) { S.log.push({card:S.card, ok}); draw(); render() }
 function endTurn() { S.log.push({card:S.card, ok:false}); beep(); show('recap') }
 
@@ -108,10 +113,10 @@ const actions = {
     navigator.wakeLock?.request('screen').catch(() => {});
     S.log = []; S.left = TURN; draw(); last = Date.now(); show('play');
   },
-  hint() { S.hint = true; render() },
+  hint() { pay(HINT); S.hint = true; render() },
   open() { S.open = true; render() },
   yes() { judge(true) },
-  no() { judge(false) },
+  no() { if (!S.open) pay(PASS); judge(false) },
   flip(i) { S.log[i].ok = !S.log[i].ok; render() },
   next() {
     S.scores[player()] += S.log.filter(l => l.ok).length; S.turn++; S.cat = null;
@@ -124,13 +129,14 @@ const views = {
   home: () => `
     <h1>Charabia</h1>
     <p>Lis la phrase à voix haute, vite et plusieurs fois, jusqu'à entendre la vraie expression.</p>
-    <div class="demo" aria-label="Exemple"><div>Bout là, fa, sept</div><div>Boule à facettes</div></div>
+    <div class="demo" aria-label="Exemple"><div>Haie, teint, l'allume, hier</div><div>Éteins la lumière</div></div>
     <div class="panel">
       ${S.names.map((n, i) => `<div class="row"><input id="name-${i}" data-name="${i}" maxlength="20" aria-label="Nom ${i + 1}" value="${esc(n)}">${S.names.length > 1 ? `<button class="x" data-a="del" data-v="${i}" aria-label="Retirer ${esc(n)}">×</button>` : ''}</div>`).join('')}
       ${S.names.length < 8 ? '<button data-a="add">Ajouter une équipe ou un joueur</button>' : ''}
+      <label>Niveau<select id="level"><option value="dur">Difficile</option><option value="facile" ${S.level === 'facile' ? 'selected' : ''}>Facile</option></select></label>
       <div class="row">
         <label>Manches<select id="rounds">${[1,2,3,5,8].map(n => `<option ${n === S.rounds ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        <label>Qui tient le téléphone<select id="mode"><option value="solo">Celui qui devine</option><option value="ref" ${S.mode === 'ref' ? 'selected' : ''}>Un arbitre</option></select></label>
+        <label>Téléphone tenu par<select id="mode"><option value="solo">Le devineur</option><option value="ref" ${S.mode === 'ref' ? 'selected' : ''}>Un arbitre</option></select></label>
       </div>
     </div>
     <button class="go" data-a="start">Jouer</button>`,
@@ -146,7 +152,7 @@ const views = {
     <p>${S.mode === 'ref'
       ? "L'arbitre s'assoit en face de celui qui devine et pose le téléphone à plat entre eux. La phrase est tournée vers le devineur. L'arbitre garde le doigt sur son bouton pour lire la réponse, en la cachant de l'autre main."
       : "Prends le téléphone et lis chaque phrase à voix haute. Annonce ta réponse, puis touche « Vérifier » : le chrono s'arrête pendant ce temps."}</p>
-    <p>60 secondes, un point par expression trouvée.</p>
+    <p>60 secondes, un point par expression trouvée.${S.level === 'dur' ? ` Un indice coûte ${HINT} secondes, passer en coûte ${PASS}.` : ''}</p>
     <button class="go end" data-a="play">Lancer le chrono</button>
     <button class="quiet" data-a="back">Changer de paquet</button>`,
   play() {
@@ -155,9 +161,9 @@ const views = {
     const card = `<div class="card ${ref ? 'flip' : ''}"><b>${q}</b>${S.open ? `<span>La vraie expression :</span><b>${a}</b>` : S.hint ? `<span>Indice : ${hint}</span>` : ''}</div>`;
     const top = `<div class="top"><span class="time" id="time"></span><span>${pts(S.log.filter(l => l.ok).length)}</span></div><div class="sand"><i id="sand"></i></div>`;
     const judgeRow = '<div class="row"><button data-a="no">Raté</button><button class="go" data-a="yes">Trouvé</button></div>';
-    const hintBtn = `<button data-a="hint" ${S.hint ? 'disabled' : ''}>Indice</button>`;
-    if (ref) return `${card}${top}<button class="peek" id="peek" data-answer="${esc(a)}">Maintenir pour voir la réponse</button><div class="row">${hintBtn}<button data-a="no">Passer</button><button class="go" data-a="yes">Trouvé</button></div>`;
-    return `${top}${card}${S.open ? judgeRow : `<div class="row">${hintBtn}<button data-a="no">Passer</button></div><button class="go" data-a="open">Vérifier</button>`}`;
+    const hintBtn = `<button data-a="hint" ${S.hint ? 'disabled' : ''}>Indice${S.hint ? '' : cost(HINT)}</button>`;
+    if (ref) return `${card}${top}<button class="peek" id="peek" data-answer="${esc(a)}">Maintenir pour voir la réponse</button><div class="row">${hintBtn}<button data-a="no">Passer${cost(PASS)}</button><button class="go" data-a="yes">Trouvé</button></div>`;
+    return `${top}${card}${S.open ? judgeRow : `<div class="row">${hintBtn}<button data-a="no">Passer${cost(PASS)}</button></div><button class="go" data-a="open">Vérifier</button>`}`;
   },
   recap: () => `
     <p>Temps écoulé</p>
@@ -195,6 +201,7 @@ app.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.name) S.names[t.dataset.name] = t.value;
   if (t.id === 'rounds') S.rounds = +t.value;
+  if (t.id === 'level') S.level = t.value;
   if (t.id === 'mode') S.mode = t.value;
   save();
 });
