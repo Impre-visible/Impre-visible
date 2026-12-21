@@ -1,0 +1,11 @@
+{
+  "name": "Charabia",
+  "short_name": "Charabia",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f28c1b",
+  "theme_color": "#f28c1b",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

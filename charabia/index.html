@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Charabia</title>
+<meta name="claude:search" content="Charabia, un jeu de soirée en français sur téléphone. Un joueur lit à voix haute une phrase absurde jusqu'à entendre la vraie expression cachée, avec 60 secondes par tour. Trois paquets de cartes (culture, soirée, adulte), équipes, indices et scores. Grandes cartes orange, rouges et noires. Party game de phonétique, jeu de devinettes sonores.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f28c1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charabia">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light;--bg:#f28c1b;--on:#1d1206;--paper:#fff;--ink:#1d1206}
+[data-cat=soiree]{--bg:#d92b3a;--on:#fff}
+[data-cat=adulte]{--bg:#17151a;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--on);font:600 17px/1.4 Montserrat,"Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+main{min-height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:16px;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}
+h1{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+h2{font-size:32px;line-height:1.1;font-weight:800;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:0}
+button{cursor:pointer;padding:10px 16px;background:var(--paper);color:var(--ink);user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+.go{background:var(--on);color:var(--bg);font-size:20px;font-weight:800;min-height:60px}
+.quiet{background:none;color:var(--on);text-decoration:underline;text-underline-offset:4px}
+.row{display:flex;gap:10px}.row>*{flex:1}.end{margin-top:auto}
+/* deux cartes qui se répondent */
+.demo{display:grid;grid-template-columns:1fr 1fr;padding:14px 4px 22px}
+.demo div{aspect-ratio:4/5;border-radius:14px;padding:16px;font-size:clamp(20px,6.4vw,28px);line-height:1.12;font-weight:800;box-shadow:0 10px 0 #0003}
+.demo div:first-child{background:#d92b3a;color:#fff;transform:rotate(-5deg)}
+.demo div:last-child{background:#fff;color:#1d1206;transform:rotate(4deg) translateY(10px)}
+.panel{background:var(--paper);color:var(--ink);border-radius:16px;padding:14px;display:grid;gap:10px}
+.panel input,.panel select{width:100%;background:#f3eee8;padding:0 12px}
+.panel button{background:#f3eee8}.panel .x{flex:0 0 48px;padding:0;font-size:22px}
+label{display:grid;gap:4px;font-size:15px}
+.pack{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:92px;font-size:24px;font-weight:800;text-align:left;border-radius:16px;box-shadow:0 6px 0 #0003;color:#fff}
+.pack small{display:block;font-size:14px;font-weight:600}
+.pack.culture{background:#fff;color:#1d1206}.pack.soiree{background:#d92b3a}.pack.adulte{background:#17151a}
+/* tour de jeu */
+.top{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:800}
+.time{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.sand{height:10px;border-radius:5px;background:#0003;overflow:hidden}[data-cat=adulte] .sand{background:#fff3}
+.sand i{display:block;height:100%;background:var(--on);transform-origin:left}
+.card{flex:1;min-height:230px;background:var(--paper);color:var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:16px;box-shadow:0 10px 0 #0003;margin-bottom:10px}
+.card b{font-size:clamp(32px,10vw,46px);line-height:1.12;font-weight:800;overflow-wrap:break-word}
+.card span{font-size:18px}
+.card.flip{transform:rotate(180deg);margin:10px 0 0;box-shadow:0 -10px 0 #0003}
+.peek{touch-action:none;-webkit-touch-callout:none;min-height:76px;font-size:19px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.list small{display:block;font-size:14px;font-weight:500}
+.list li.sc{display:flex;justify-content:space-between;background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:20px;overflow-wrap:anywhere}
+.list li.win{background:#ffd54a;font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="phrases.js"></script>
+<script>
+{
+const TURN = 60000;
+const CATS = {culture:['Culture','Monuments, cuisine, célébrités, cinéma'], soiree:['Soirée','Fêtes, amis et petites galères'], adulte:['Adulte','Réservé aux plus de 18 ans']};
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const load = () => { try { return JSON.parse(localStorage.charabia) } catch { return null } };
+const save = () => { try { localStorage.charabia = JSON.stringify({names:S.names, rounds:S.rounds, mode:S.mode}) } catch {} };
+const pts = n => `${n} point${n > 1 ? 's' : ''}`;
+
+let S = {screen:'home', names:['Équipe 1','Équipe 2'], rounds:3, mode:'solo', scores:[], turn:0, cat:null, decks:{}, card:null, left:TURN, open:false, hint:false, log:[], ...load()};
+let last = 0, audio;
+
+const player = () => S.turn % S.names.length;
+const show = screen => { S.screen = screen; render(); scrollTo(0, 0) };
+
+function draw() {
+  let d = S.decks[S.cat];
+  if (!d?.length) {
+    d = S.decks[S.cat] = PHRASES[S.cat].map((_, i) => i);
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] }
+    // après remélange, ne pas ressortir une carte déjà vue pendant ce tour
+    const seen = i => S.log.some(l => l.card[0] === PHRASES[S.cat][i][0]);
+    d.sort((a, b) => seen(b) - seen(a));
+  }
+  S.card = PHRASES[S.cat][d.pop()]; S.open = S.hint = false;
+}
+function beep() {
+  navigator.vibrate?.([200, 100, 200]);
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.connect(g).connect(audio.destination); o.frequency.value = 330; g.gain.value = .2;
+  o.start(); o.stop(audio.currentTime + .6);
+}
+function judge(ok) { S.log.push({card:S.card, ok}); draw(); render() }
+function endTurn() { S.log.push({card:S.card, ok:false}); beep(); show('recap') }
+
+const actions = {
+  add() { S.names.push(`Équipe ${S.names.length + 1}`); save(); render() },
+  del(i) { S.names.splice(i, 1); save(); render() },
+  start() { S.names = S.names.map((n, i) => n.trim() || `Équipe ${i + 1}`); save(); S.scores = S.names.map(() => 0); S.turn = 0; show('pick') },
+  pick(cat) { S.cat = cat; show('ready') },
+  back() { S.cat = null; show('pick') },
+  play() {
+    try { audio ||= new AudioContext(); audio.resume() } catch {}
+    navigator.wakeLock?.request('screen').catch(() => {});
+    S.log = []; S.left = TURN; draw(); last = Date.now(); show('play');
+  },
+  hint() { S.hint = true; render() },
+  open() { S.open = true; render() },
+  yes() { judge(true) },
+  no() { judge(false) },
+  flip(i) { S.log[i].ok = !S.log[i].ok; render() },
+  next() {
+    S.scores[player()] += S.log.filter(l => l.ok).length; S.turn++; S.cat = null;
+    show(S.turn >= S.names.length * S.rounds ? 'final' : 'pick');
+  },
+  home() { S.cat = null; show('home') },
+};
+
+const views = {
+  home: () => `
+    <h1>Charabia</h1>
+    <p>Lis la phrase à voix haute, vite et plusieurs fois, jusqu'à entendre la vraie expression.</p>
+    <div class="demo" aria-label="Exemple"><div>Bout là, fa, sept</div><div>Boule à facettes</div></div>
+    <div class="panel">
+      ${S.names.map((n, i) => `<div class="row"><input id="name-${i}" data-name="${i}" maxlength="20" aria-label="Nom ${i + 1}" value="${esc(n)}">${S.names.length > 1 ? `<button class="x" data-a="del" data-v="${i}" aria-label="Retirer ${esc(n)}">×</button>` : ''}</div>`).join('')}
+      ${S.names.length < 8 ? '<button data-a="add">Ajouter une équipe ou un joueur</button>' : ''}
+      <div class="row">
+        <label>Manches<select id="rounds">${[1,2,3,5,8].map(n => `<option ${n === S.rounds ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label>Qui tient le téléphone<select id="mode"><option value="solo">Celui qui devine</option><option value="ref" ${S.mode === 'ref' ? 'selected' : ''}>Un arbitre</option></select></label>
+      </div>
+    </div>
+    <button class="go" data-a="start">Jouer</button>`,
+  pick: () => `
+    <p>Manche ${Math.floor(S.turn / S.names.length) + 1} sur ${S.rounds}</p>
+    <h2>${esc(S.names[player()])}, choisis un paquet</h2>
+    ${Object.entries(CATS).map(([k, [n, d]]) => `<button class="pack ${k}" data-a="pick" data-v="${k}"><span>${n}<small>${d}</small></span></button>`).join('')}
+    <ul class="list end">${S.names.map((n, i) => `<li class="sc"><span>${esc(n)}</span><span>${S.scores[i]}</span></li>`).join('')}</ul>
+    <button class="quiet" data-a="home">Quitter la partie</button>`,
+  ready: () => `
+    <p>${CATS[S.cat][0]}</p>
+    <h2>${esc(S.names[player()])}, à toi !</h2>
+    <p>${S.mode === 'ref'
+      ? "L'arbitre s'assoit en face de celui qui devine et pose le téléphone à plat entre eux. La phrase est tournée vers le devineur. L'arbitre garde le doigt sur son bouton pour lire la réponse, en la cachant de l'autre main."
+      : "Prends le téléphone et lis chaque phrase à voix haute. Annonce ta réponse, puis touche « Vérifier » : le chrono s'arrête pendant ce temps."}</p>
+    <p>60 secondes, un point par expression trouvée.</p>
+    <button class="go end" data-a="play">Lancer le chrono</button>
+    <button class="quiet" data-a="back">Changer de paquet</button>`,
+  play() {
+    const [q, a] = S.card, ref = S.mode === 'ref';
+    const hint = a.replace(/[\p{L}]+/gu, w => w[0] + ' _'.repeat(w.length - 1));
+    const card = `<div class="card ${ref ? 'flip' : ''}"><b>${q}</b>${S.open ? `<span>La vraie expression :</span><b>${a}</b>` : S.hint ? `<span>Indice : ${hint}</span>` : ''}</div>`;
+    const top = `<div class="top"><span class="time" id="time"></span><span>${pts(S.log.filter(l => l.ok).length)}</span></div><div class="sand"><i id="sand"></i></div>`;
+    const judgeRow = '<div class="row"><button data-a="no">Raté</button><button class="go" data-a="yes">Trouvé</button></div>';
+    const hintBtn = `<button data-a="hint" ${S.hint ? 'disabled' : ''}>Indice</button>`;
+    if (ref) return `${card}${top}<button class="peek" id="peek" data-answer="${esc(a)}">Maintenir pour voir la réponse</button><div class="row">${hintBtn}<button data-a="no">Passer</button><button class="go" data-a="yes">Trouvé</button></div>`;
+    return `${top}${card}${S.open ? judgeRow : `<div class="row">${hintBtn}<button data-a="no">Passer</button></div><button class="go" data-a="open">Vérifier</button>`}`;
+  },
+  recap: () => `
+    <p>Temps écoulé</p>
+    <h2>${esc(S.names[player()])} marque ${pts(S.log.filter(l => l.ok).length)}</h2>
+    <p>Une erreur ? Touche une ligne pour la corriger.</p>
+    <ul class="list">${S.log.map((l, i) => `<li><button data-a="flip" data-v="${i}"><span>${l.card[1]}<small>${l.card[0]}</small></span><span>${l.ok ? 'Trouvé' : 'Raté'}</span></button></li>`).join('')}</ul>
+    <button class="go end" data-a="next">Continuer</button>`,
+  final() {
+    const r = S.names.map((n, i) => [n, S.scores[i]]).sort((a, b) => b[1] - a[1]), best = r[0][1], w = r.filter(x => x[1] === best);
+    return `<p>Partie terminée</p><h2>${r.length === 1 ? `Score : ${pts(best)}` : w.length > 1 ? 'Égalité !' : `${esc(w[0][0])} gagne !`}</h2>
+    <ul class="list">${r.map(([n, s]) => `<li class="sc ${s === best ? 'win' : ''}"><span>${esc(n)}</span><span>${s}</span></li>`).join('')}</ul>
+    <button class="go end" data-a="start">Revanche</button><button class="quiet" data-a="home">Changer les équipes</button>`;
+  },
+};
+
+function clock() {
+  const t = $('#time'); if (!t) return;
+  t.textContent = Math.ceil(S.left / 1000); $('#sand').style.transform = `scaleX(${S.left / TURN})`;
+}
+function render() {
+  document.body.dataset.cat = S.cat || '';
+  $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  app.innerHTML = views[S.screen](); clock();
+}
+
+setInterval(() => {
+  const now = Date.now(), dt = now - last; last = now;
+  if (S.screen !== 'play' || S.open || document.hidden) return;
+  S.left = Math.max(0, S.left - Math.min(dt, 1000)); clock();
+  if (!S.left) endTurn();
+}, 100);
+
+app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) actions[b.dataset.a](b.dataset.v) });
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.name) S.names[t.dataset.name] = t.value;
+  if (t.id === 'rounds') S.rounds = +t.value;
+  if (t.id === 'mode') S.mode = t.value;
+  save();
+});
+const peek = on => { const p = $('#peek'); if (p) p.textContent = on ? p.dataset.answer : 'Maintenir pour voir la réponse' };
+app.addEventListener('pointerdown', e => { if (e.target.id === 'peek') peek(true) });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => peek(false));
+app.addEventListener('contextmenu', e => { if (e.target.id === 'peek') e.preventDefault() });
+
+const hot = window.claude?.hot;
+hot?.snapshot(() => S);
+const boot = d => { if (d?.screen) S = {...S, ...d}; last = Date.now(); render() };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+if (location.protocol === 'https:' && !window.claude) navigator.serviceWorker?.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
